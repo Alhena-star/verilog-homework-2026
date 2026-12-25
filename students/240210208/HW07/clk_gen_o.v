@@ -1,22 +1,15 @@
 `timescale 1ns/1ps
-
-module clk_gen(clk,zkb,zq);
-    input [7:0] zkb;
-    input [7:0] zq;
-    output clk;
-    reg clk;
-    integer t_high,t_low;
-
-    initial
-    begin
-        clk=0;
-        wait(zq>=20 && zkb>=10 && zkb<=90);
-        forever
-        begin
-            t_high=zq*zkb/100;
-            t_low=zq-t_high;
-            #(t_low) clk=1;
-            #(t_high) clk=0;
-        end
-    end
+module clk_gen_o(clk_in,zkb,zq,clk);
+input clk_in;
+input [7:0] zkb;
+input [31:0] zq;
+output reg clk;
+reg [31:0] cnt=32'd0;
+wire [31:0] high;
+assign high=(zq*zkb)/32'd100;
+initial clk=1'b0;
+always @(posedge clk_in) begin
+    cnt <= (cnt>=zq-1'b1)?32'd0:cnt+1'b1;
+    clk <= (cnt<high);
+end
 endmodule
